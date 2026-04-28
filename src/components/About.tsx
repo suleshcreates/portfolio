@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Linkedin, Github, Instagram, MapPin, ArrowUpRight, Sparkles, Check, Copy } from 'lucide-react';
 import LuxuryWatch from '@/components/ui/analog-clock';
 import { ThreeDPhotoCarousel } from '@/components/ui/three-d-carousel';
 import RotatingEarth from '@/components/ui/globe';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const baseUrl = import.meta.env.BASE_URL;
 
@@ -38,6 +39,9 @@ const BentoCard = ({
 
 const About = () => {
   const [emailCopied, setEmailCopied] = useState(false);
+  const isMobile = useIsMobile();
+  const prefersReducedMotion = useReducedMotion();
+  const useLightweightVisuals = isMobile || prefersReducedMotion;
   const currentTime = new Date();
   const timeString = currentTime.toLocaleTimeString('en-US', {
     hour: 'numeric',
@@ -82,7 +86,19 @@ const About = () => {
 
             {/* 3D Image Carousel */}
             <div className="flex-1 w-full min-h-[280px] -my-7">
-              <ThreeDPhotoCarousel images={profileImages} />
+              {useLightweightVisuals ? (
+                <div className="relative mx-auto h-full min-h-[280px] w-full max-w-[240px] overflow-hidden rounded-[2rem] border border-white/10 bg-white/5">
+                  <img
+                    src={profileImages[1]}
+                    alt="Sulesh Waghmare"
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                </div>
+              ) : (
+                <ThreeDPhotoCarousel images={profileImages} />
+              )}
             </div>
 
             {/* Social Links - Centered */}
@@ -156,7 +172,7 @@ const About = () => {
                   <div className="md:col-span-1 flex justify-center items-center">
                     <div className="relative">
                       <div className="absolute inset-[-4px] rounded-full border border-white/10 pointer-events-none" />
-                      <LuxuryWatch size={160} />
+                      <LuxuryWatch size={isMobile ? 128 : 160} />
                     </div>
                   </div>
 
@@ -296,9 +312,16 @@ const About = () => {
 
               {/* Globe Visualization */}
               {/* Globe Visualization */}
-              <div className="absolute left-[-30%] bottom-[-30%] w-[100%] h-[120%] pointer-events-none opacity-100 mix-blend-screen">
-                <RotatingEarth width={550} height={550} className="" />
-              </div>
+              {useLightweightVisuals ? (
+                <div className="absolute inset-x-0 bottom-0 top-16 pointer-events-none overflow-hidden">
+                  <div className="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-[radial-gradient(circle,_rgba(255,255,255,0.08)_0%,_rgba(255,255,255,0.03)_45%,_transparent_75%)]" />
+                  <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/5" />
+                </div>
+              ) : (
+                <div className="absolute left-[-30%] bottom-[-30%] w-[100%] h-[120%] pointer-events-none opacity-100 mix-blend-screen">
+                  <RotatingEarth width={550} height={550} className="" />
+                </div>
+              )}
 
               {/* Timezone Buttons */}
               <div className="ml-auto mt-auto flex flex-col gap-3 z-20">
@@ -344,7 +367,7 @@ const About = () => {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 min-w-[210px]">
+                <div className="grid grid-cols-2 gap-2 min-w-0 md:min-w-[210px]">
                   {[
                     ['01', 'Frontend Polish'],
                     ['02', 'API Logic'],

@@ -53,7 +53,6 @@ export const DynamicNavigation = ({
     border: "border",
     text: textColor || "text-foreground", // Use provided or default white
     highlight: highlightColor || "bg-foreground/10", // Use provided or default white/10
-    glow: `shadow-[0_0_${glowIntensity}px_rgba(255,255,255,0.3)]`,
   };
 
   // Update highlight position based on active link
@@ -156,12 +155,12 @@ export const DynamicNavigation = ({
         shadow-lg transition-all duration-300`,
         defaultThemeStyles.bg,
         defaultThemeStyles.border,
-        defaultThemeStyles.glow,
         className
       )}
       style={{
         backgroundColor: backgroundColor,
         color: textColor,
+        boxShadow: glowIntensity > 0 ? `0 0 ${glowIntensity}px rgba(255,255,255,0.3)` : undefined,
       }}
     >
       {/* Background highlight */}

@@ -1,11 +1,14 @@
 import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Mail, User, MessageSquare, Sparkles, ArrowUpRight, Clock, Globe, Check, Copy } from 'lucide-react';
+import emailjs from '@emailjs/browser';
 
 const Contact = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitState, setSubmitState] = useState<'idle' | 'success' | 'error'>('idle');
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText('suleshcreates@gmail.com');
@@ -13,9 +16,48 @@ const Contact = () => {
     setTimeout(() => setEmailCopied(false), 2000);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Form submitted");
+    setSubmitState('idle');
+    setIsSubmitting(true);
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const name = (formData.get('name') || '').toString().trim();
+    const email = (formData.get('email') || '').toString().trim();
+    const subject = (formData.get('subject') || '').toString().trim();
+    const message = (formData.get('message') || '').toString().trim();
+
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID as string | undefined;
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID as string | undefined;
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY as string | undefined;
+
+    if (!serviceId || !templateId || !publicKey) {
+      setSubmitState('error');
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          from_name: name,
+          from_email: email,
+          subject,
+          message,
+          sent_at: new Date().toISOString(),
+        },
+        { publicKey }
+      );
+      form.reset();
+      setSubmitState('success');
+    } catch {
+      setSubmitState('error');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Stagger children animation
@@ -289,6 +331,7 @@ const Contact = () => {
                       <User className={`absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors duration-300 ${focusedField === 'name' ? 'text-white' : 'text-gray-600'}`} />
                       <input
                         type="text"
+                        name="name"
                         placeholder="Sulesh Waghmare"
                         required
                         onFocus={() => setFocusedField('name')}
@@ -311,6 +354,7 @@ const Contact = () => {
                       <Mail className={`absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors duration-300 ${focusedField === 'email' ? 'text-white' : 'text-gray-600'}`} />
                       <input
                         type="email"
+                        name="email"
                         placeholder="you@example.com"
                         required
                         onFocus={() => setFocusedField('email')}
@@ -334,6 +378,7 @@ const Contact = () => {
                     <Sparkles className={`absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors duration-300 ${focusedField === 'subject' ? 'text-white' : 'text-gray-600'}`} />
                     <input
                       type="text"
+                      name="subject"
                       placeholder="Project collaboration, freelance inquiry..."
                       required
                       onFocus={() => setFocusedField('subject')}
@@ -355,6 +400,7 @@ const Contact = () => {
                   <div className="relative">
                     <MessageSquare className={`absolute left-4 top-4 w-4 h-4 transition-colors duration-300 ${focusedField === 'message' ? 'text-white' : 'text-gray-600'}`} />
                     <textarea
+                      name="message"
                       placeholder="Tell me about your vision..."
                       rows={5}
                       required
@@ -369,14 +415,29 @@ const Contact = () => {
                 {/* Submit Button */}
                 <motion.button
                   type="submit"
+                  disabled={isSubmitting}
                   whileHover={{ scale: 1.01 }}
                   whileTap={{ scale: 0.98 }}
                   className="w-full py-4 rounded-xl font-bold text-sm uppercase tracking-[0.15em] flex items-center justify-center gap-3 group cursor-pointer mt-2 bg-white text-black hover:bg-gray-200 transition-colors"
                   style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                 >
-                  <span className="relative z-10">Transmit Message</span>
+                  <span className="relative z-10">
+                    {isSubmitting ? 'Sending...' : submitState === 'success' ? 'Message Sent' : submitState === 'error' ? 'Try Again' : 'Transmit Message'}
+                  </span>
                   <Send className="w-4 h-4 relative z-10 group-hover:translate-x-1 group-hover:-translate-y-0.5 transition-transform duration-300" />
                 </motion.button>
+
+                {submitState === 'success' && (
+                  <p className="text-xs text-emerald-400 text-center" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                    Thanks! Your message was sent successfully.
+                  </p>
+                )}
+
+                {submitState === 'error' && (
+                  <p className="text-xs text-red-400 text-center" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+                    Message could not be sent. Check your EmailJS environment variables and try again.
+                  </p>
+                )}
               </form>
             </motion.div>
           </motion.div>

@@ -298,6 +298,7 @@ const Projects = () => {
 // Sub-component for the visual grid
 const VisualBlock = ({ project, index, setInView, baseUrl }: { project: Project, index: number, setInView: () => void, baseUrl?: string }) => {
     const ref = useRef(null);
+    const [activeMobilePreview, setActiveMobilePreview] = useState<'phone1' | 'phone2' | 'laptop'>('laptop');
     const { scrollYProgress } = useScroll({
         target: ref,
         offset: ["start center", "end center"]
@@ -343,12 +344,63 @@ const VisualBlock = ({ project, index, setInView, baseUrl }: { project: Project,
                     >
                         Visit Project
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                    </a>
+                        </a>
+                    )}
+
+                {project.images && (
+                    <div className="mt-6 md:hidden">
+                        <div className="mb-4 flex flex-wrap gap-2">
+                            {[
+                                { key: 'laptop' as const, label: 'Desktop View' },
+                                { key: 'phone1' as const, label: 'Mobile View 1' },
+                                { key: 'phone2' as const, label: 'Mobile View 2' },
+                            ].map((preview) => (
+                                <button
+                                    key={preview.key}
+                                    type="button"
+                                    onClick={() => setActiveMobilePreview(preview.key)}
+                                    className={`rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all ${
+                                        activeMobilePreview === preview.key
+                                            ? 'border-white/30 bg-white/10 text-white'
+                                            : 'border-white/10 bg-white/5 text-gray-400'
+                                    }`}
+                                >
+                                    {preview.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className={`rounded-3xl p-4 relative overflow-hidden bg-gradient-to-br ${project.gradient}`}>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-white/10 pointer-events-none" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-white/5 via-transparent to-black/20 pointer-events-none" />
+
+                            {activeMobilePreview === 'laptop' ? (
+                                <div className="mx-auto w-full max-w-[320px] aspect-[16/10] bg-black rounded-xl border-[5px] border-gray-800 shadow-[0_25px_45px_-15px_rgba(0,0,0,0.8)] overflow-hidden relative">
+                                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent pointer-events-none z-10" />
+                                    <img
+                                        src={`${baseUrl}${project.images.laptop}`}
+                                        className="w-full h-full object-cover object-top"
+                                        alt={`${project.title} desktop preview`}
+                                    />
+                                </div>
+                            ) : (
+                                <div className="mx-auto w-[180px] h-[340px] bg-black rounded-[2rem] border-4 border-gray-900 shadow-[0_25px_45px_-15px_rgba(0,0,0,0.8)] relative overflow-hidden">
+                                    <div className="absolute top-2 left-1/2 -translate-x-1/2 w-16 h-4 bg-black rounded-b-xl z-20" />
+                                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent pointer-events-none z-10" />
+                                    <img
+                                        src={`${baseUrl}${activeMobilePreview === 'phone1' ? project.images.phone1 : project.images.phone2}`}
+                                        className="w-full h-full object-cover"
+                                        alt={`${project.title} mobile preview`}
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 )}
             </motion.div>
 
             {/* Phone Column */}
-            <div className="md:col-span-4 flex flex-col gap-6">
+            <div className="hidden md:flex md:col-span-4 flex-col gap-6">
                 {/* Top Phone */}
                 <motion.div
                     className={`rounded-3xl p-6 relative overflow-hidden h-[300px] flex justify-center items-end bg-gradient-to-br ${project.gradient}`}
@@ -412,7 +464,7 @@ const VisualBlock = ({ project, index, setInView, baseUrl }: { project: Project,
 
             {/* Laptop Column */}
             <motion.div
-                className="md:col-span-8 h-full"
+                className="hidden md:block md:col-span-8 h-full"
                 initial={{ opacity: 0, y: 100, scale: 0.7 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, margin: "-15%" }}

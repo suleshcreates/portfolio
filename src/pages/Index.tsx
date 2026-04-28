@@ -1,8 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
-import { Github, Linkedin, Mail, Heart } from 'lucide-react';
-import { useIsMobile } from '@/hooks/useMobileDetection';
 
 // Lazy load heavy components
 const About = lazy(() => import('@/components/About'));
@@ -20,16 +18,7 @@ const SectionLoader = () => (
   </div>
 );
 
-const baseUrl = import.meta.env.BASE_URL;
-
 const Index = () => {
-  const isMobile = useIsMobile();
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    element?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
     <div className="relative min-h-screen">
       {/* Navigation */}

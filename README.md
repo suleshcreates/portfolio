@@ -59,7 +59,16 @@ src/
     npm install
     ```
 
-3.  **Run the development server**:
+3.  **Configure contact form (EmailJS)**:
+    ```bash
+    cp .env.example .env
+    ```
+    Fill these variables in `.env`:
+    - `VITE_EMAILJS_SERVICE_ID`
+    - `VITE_EMAILJS_TEMPLATE_ID`
+    - `VITE_EMAILJS_PUBLIC_KEY`
+
+4.  **Run the development server**:
     ```bash
     npm run dev
     ```

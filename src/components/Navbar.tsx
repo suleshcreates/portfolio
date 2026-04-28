@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Menu, X, Moon, ChevronDown, ChevronUp, Github, Linkedin, Instagram, Mail, Link2, ArrowRight, Send, Copy, Check, ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Menu, X, ChevronDown, Github, Linkedin, Instagram, Mail, Link2, ArrowRight, Copy, Check, ArrowLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
